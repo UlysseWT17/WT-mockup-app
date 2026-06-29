@@ -1,0 +1,926 @@
+<!doctype html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/leaflet.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --b1:#1FA3F4;--b2:#24B6FF;--gr:#27C191;--vl:#7C0466;--dn:#243744;--gc:#EFEFEF;
+  --txt:#1a2633;--mu:#6b7a8d;--card:#fff;--bg:#F7FAFC;--bd:rgba(36,55,68,0.09);
+  --f:'Montserrat',sans-serif;
+  --r:20px;--rs:12px;
+  --sh:0 2px 10px rgba(36,55,68,0.07),0 0 0 0.5px rgba(36,55,68,0.05);
+  --sh2:0 4px 20px rgba(36,55,68,0.10),0 0 0 0.5px rgba(36,55,68,0.06);
+}
+body{font-family:var(--f);background:#fff;color:var(--txt)}
+.app{display:flex;justify-content:center;padding:14px 0 18px;background:#fff;min-height:100vh}
+.phone{width:375px;height:790px;background:var(--bg);border-radius:46px;overflow:hidden;position:relative;
+  box-shadow:0 48px 96px rgba(36,55,68,.24),0 0 0 1.5px rgba(255,255,255,.9),inset 0 0 0 1px rgba(36,55,68,.04)}
+
+.sb{height:44px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 22px 8px;position:absolute;top:0;left:0;right:0;z-index:999;
+  font-size:11px;font-weight:700;color:#fff;pointer-events:none;
+  transition:color .22s;font-family:var(--f)}
+.sb.lt{color:var(--dn)}
+
+.scr{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  opacity:0;pointer-events:none;background:var(--bg);
+  transform:translateX(20px);transition:opacity .26s ease,transform .26s ease}
+.scr::-webkit-scrollbar{display:none}
+.scr.on{opacity:1;pointer-events:all;transform:translateX(0)}
+.scr.off{opacity:0;transform:translateX(-20px)}
+
+.bnav{position:absolute;bottom:0;left:0;right:0;height:80px;
+  background:rgba(255,255,255,.97);border-top:.5px solid var(--bd);
+  display:flex;align-items:flex-start;padding-top:9px;z-index:500}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  padding:3px 0;transition:transform .14s}
+.ni:active{transform:scale(.9)}
+.nib{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;transition:background .18s}
+.ni.ac .nib{background:linear-gradient(135deg,rgba(31,163,244,.16),rgba(39,193,145,.10))}
+.ni.ac .nib svg{stroke:var(--b1)}
+.ni:not(.ac) .nib svg{stroke:#c0ccd6}
+.nil{font-size:9.5px;font-weight:600;color:#b8c4cd;font-family:var(--f);transition:color .18s}
+.ni.ac .nil{color:var(--b1);font-weight:700}
+
+.pt0{padding-top:0;padding-bottom:82px}
+.pt44{padding-top:44px;padding-bottom:82px}
+.sp8{height:8px}.sp12{height:12px}.sp16{height:16px}.sp20{height:20px}.sp24{height:24px}
+
+.stl{font-size:15.5px;font-weight:800;color:var(--txt);padding:0 16px;letter-spacing:-.35px;
+  display:flex;justify-content:space-between;align-items:center;font-family:var(--f)}
+.stl-a{font-size:11px;font-weight:600;color:var(--b1);cursor:pointer}
+
+.hs{display:flex;gap:12px;padding:0 16px;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}
+.hs::-webkit-scrollbar{display:none}
+
+/* ── HOME HERO ──────────────────── */
+.hh{position:relative;height:344px;overflow:hidden;flex-shrink:0}
+.hh svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.hh-bot{position:absolute;bottom:0;left:0;right:0;padding:0 16px 16px;z-index:3}
+.fl-bar{height:3px;background:rgba(255,255,255,.42);border-radius:2px;overflow:hidden;margin-bottom:13px}
+.fl-fill{height:100%;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.34)}
+.day-card{background:rgba(255,255,255,.13);border:.5px solid rgba(255,255,255,.22);
+  border-radius:16px;padding:12px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.day-lbl{font-size:9px;font-weight:700;color:rgba(255,255,255,.55);text-transform:uppercase;
+  letter-spacing:.7px;margin-bottom:8px;font-family:var(--f)}
+.day-row{display:flex}
+.ds{flex:1;text-align:center}
+.ds+.ds{border-left:.5px solid rgba(255,255,255,.18)}
+.dsv{font-size:19px;font-weight:800;color:#fff;line-height:1;font-family:var(--f)}
+.dsl{font-size:9px;font-weight:600;color:rgba(255,255,255,.58);margin-top:3px;
+  text-transform:uppercase;letter-spacing:.5px;font-family:var(--f)}
+
+/* ── QUICK ACTIONS ───────────────── */
+.qag{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 16px}
+.qi{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;
+  transition:transform .14s}
+.qi:active{transform:scale(.88)}
+.qic{width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--sh)}
+.qil{font-size:10px;font-weight:700;color:var(--txt);text-align:center;font-family:var(--f)}
+
+/* ── STREAK ──────────────────────── */
+.str{display:flex;gap:6px;padding:0 16px;align-items:flex-end}
+.sdi{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sdd{width:37px;height:37px;border-radius:11px;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:700;font-family:var(--f)}
+.sdo{background:linear-gradient(135deg,var(--b1),var(--gr));color:#fff}
+.sdf{background:#E8ECF0;color:#b0bec5}
+.sdt{background:linear-gradient(135deg,var(--b1),var(--gr));color:#fff;
+  box-shadow:0 0 0 3px rgba(31,163,244,.28);cursor:pointer}
+.sdl{font-size:9px;font-weight:600;color:var(--mu);font-family:var(--f)}
+.str-b{margin-left:auto;background:linear-gradient(135deg,var(--b1),var(--gr));
+  border-radius:20px;padding:7px 13px;display:flex;align-items:center;gap:5px;
+  font-size:12px;font-weight:800;color:#fff;box-shadow:0 4px 12px rgba(31,163,244,.28);
+  font-family:var(--f)}
+
+/* ── COACH CARD ──────────────────── */
+.coach{margin:0 16px;border-radius:var(--r);overflow:hidden;cursor:pointer;
+  position:relative;height:156px;box-shadow:var(--sh2)}
+.coach svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.coach-ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.78) 42%,rgba(255,255,255,.10) 100%)}
+.coach-i{position:absolute;left:16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.cb{display:inline-block;font-size:9px;font-weight:800;background:rgba(31,163,244,.10);
+  border:.5px solid rgba(31,163,244,.18);color:var(--b1);padding:3px 9px;
+  border-radius:10px;margin-bottom:7px;letter-spacing:.5px;text-transform:uppercase;font-family:var(--f)}
+.cn{font-size:16px;font-weight:900;color:var(--dn);margin-bottom:2px;font-family:var(--f)}
+.cs{font-size:11px;color:var(--mu);font-weight:600;font-family:var(--f)}
+.cta-arr{position:absolute;right:14px;bottom:14px;width:36px;height:36px;border-radius:50%;
+  background:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.16)}
+
+/* ── CHALLENGE ───────────────────── */
+.chal{margin:0 16px;border-radius:var(--r);overflow:hidden;position:relative;height:98px;
+  cursor:pointer;box-shadow:var(--sh2)}
+.chal svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.chal-c{position:absolute;inset:0;padding:13px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.chal-l{font-size:9px;font-weight:800;color:rgba(255,255,255,.72);text-transform:uppercase;letter-spacing:.8px;font-family:var(--f)}
+.chal-t{font-size:14px;font-weight:800;color:#fff;font-family:var(--f)}
+.chal-p{height:5px;background:rgba(255,255,255,.42);border-radius:999px;overflow:hidden}
+.chal-f{height:100%;border-radius:999px;background:#fff;width:70%;box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+.chal-n{position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  font-size:34px;font-weight:900;color:rgba(255,255,255,.16);pointer-events:none;font-family:var(--f)}
+
+/* ── COURS CARDS ─────────────────── */
+.cc{flex:0 0 194px;border-radius:18px;overflow:hidden;cursor:pointer;background:var(--card);
+  box-shadow:var(--sh);transition:transform .16s;border:.5px solid rgba(36,55,68,.06)}
+.cc:active{transform:scale(.96)}
+.cc-img{height:116px;position:relative;overflow:hidden}
+.cc-img svg{display:block;width:100%;height:100%}
+.cc-bdg{position:absolute;bottom:8px;left:8px;font-size:9px;font-weight:800;
+  padding:4px 9px;border-radius:9px;background:rgba(31,163,244,.88);color:#fff;
+  border:.5px solid rgba(255,255,255,.56);font-family:var(--f);text-transform:uppercase;letter-spacing:.4px}
+.cc-fav{position:absolute;top:8px;right:8px;width:27px;height:27px;border-radius:50%;
+  background:rgba(31,163,244,.72);display:flex;align-items:center;justify-content:center;
+  border:.5px solid rgba(255,255,255,.58)}
+.cc-body{padding:11px 12px}
+.cc-n{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:3px;font-family:var(--f)}
+.cc-m{font-size:10px;color:var(--mu);font-weight:500;margin-bottom:7px;font-family:var(--f)}
+.cc-f{display:flex;justify-content:space-between;align-items:center}
+.cc-t{font-size:13px;font-weight:800;color:var(--b1);font-family:var(--f)}
+.coa{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:8px;font-weight:800;color:#fff;font-family:var(--f)}
+.cc-coa{display:flex;align-items:center;gap:4px}
+.cc-cn{font-size:10px;color:var(--mu);font-weight:500;font-family:var(--f)}
+
+/* ── MISSION ─────────────────────── */
+.miss{margin:0 16px;background:var(--card);border-radius:var(--r);
+  border:.5px solid rgba(36,55,68,.07);overflow:hidden;cursor:pointer;box-shadow:var(--sh)}
+.miss-top{padding:12px 14px 0;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.miss-ic{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:20px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(31,163,244,.12),rgba(39,193,145,.08))}
+.miss-n{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:2px;font-family:var(--f)}
+.miss-s{font-size:11px;color:var(--mu);font-weight:500;font-family:var(--f)}
+.miss-pct{font-size:13px;font-weight:800;color:var(--b1);font-family:var(--f)}
+.miss-bar{height:4px;background:#EEF0F3;margin:0 14px 13px;border-radius:2px;overflow:hidden}
+.miss-f{height:100%;width:62%;border-radius:2px;background:linear-gradient(90deg,var(--b1),var(--gr))}
+
+/* ── ACTU CARDS ──────────────────── */
+.ac-card{flex:0 0 234px;background:var(--card);border-radius:var(--r);overflow:hidden;
+  box-shadow:var(--sh);border:.5px solid rgba(36,55,68,.06);cursor:pointer}
+.ac-card svg{display:block;width:100%;height:110px}
+.ac-body{padding:10px 12px}
+.ac-n{font-size:12px;font-weight:700;color:var(--txt);margin-bottom:3px;font-family:var(--f)}
+.ac-s{font-size:10px;color:var(--mu);font-weight:500;font-family:var(--f)}
+
+/* MAP */
+.mw{position:relative;height:100%}
+.mtop{position:absolute;top:0;left:0;right:0;background:rgba(255,255,255,.97);padding:50px 16px 12px;z-index:30;box-shadow:0 2px 14px rgba(36,55,68,.06)}
+.msrch{background:#F0F4F8;border-radius:22px;border:.5px solid rgba(31,163,244,.14);padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mu);font-weight:700;font-family:var(--f)}
+.marea{position:absolute;top:88px;left:0;right:0;bottom:80px;background:#F6F8FA;overflow:hidden}
+.well-map{position:absolute;inset:0;background:#F6F8FA;z-index:1}
+.well-map:before{content:"";position:absolute;inset:0;z-index:500;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 24%,rgba(255,255,255,0) 66%,rgba(255,255,255,.5));mix-blend-mode:screen}
+.leaflet-container{font-family:var(--f);background:#F6F8FA;color:var(--dn)}
+.leaflet-tile{filter:grayscale(.08) sepia(.08) saturate(1.35) hue-rotate(154deg) brightness(1.05) contrast(1.12)}
+.leaflet-wellBase-pane .leaflet-tile{filter:grayscale(.1) sepia(.05) saturate(1.18) hue-rotate(154deg) brightness(1.07) contrast(1.08)}
+.leaflet-wellRoads-pane{opacity:.58;mix-blend-mode:multiply}
+.leaflet-wellRoads-pane .leaflet-tile{filter:grayscale(.04) sepia(.18) saturate(2.2) hue-rotate(151deg) brightness(.99) contrast(1.45)}
+.leaflet-wellLabels-pane{opacity:.96;mix-blend-mode:multiply}
+.leaflet-wellLabels-pane .leaflet-tile{filter:grayscale(.08) sepia(.04) saturate(1.35) hue-rotate(152deg) brightness(.92) contrast(1.52)}
+.leaflet-control-zoom{border:0!important;box-shadow:var(--sh)!important;border-radius:14px!important;overflow:hidden}
+.leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:34px!important;border:0!important;color:var(--b1)!important;background:#fff!important;font-family:var(--f)!important;font-weight:900!important}
+.leaflet-control-attribution{border-radius:10px 0 0 0;background:rgba(255,255,255,.72)!important;font-family:var(--f);font-size:9px}
+.map-legend{position:absolute;left:14px;top:14px;z-index:8;background:rgba(255,255,255,.95);border:.5px solid rgba(31,163,244,.12);border-radius:16px;padding:10px 12px;box-shadow:var(--sh);font-family:var(--f);backdrop-filter:blur(12px)}
+.map-lg-t{font-size:10px;font-weight:900;color:var(--dn);margin-bottom:6px}.map-lg-r{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:700;color:var(--mu);margin-top:3px}.map-dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--b1),var(--gr));box-shadow:0 0 0 3px rgba(31,163,244,.11)}.map-road{width:15px;height:3px;border-radius:3px;background:var(--b2)}
+.well-marker-wrap{background:transparent;border:0;pointer-events:auto}
+.well-marker{width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,var(--b1),var(--gr));box-shadow:0 7px 18px rgba(31,163,244,.32),0 0 0 7px rgba(31,163,244,.14);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;position:relative}
+.well-marker.on{transform:scale(1.16);box-shadow:0 10px 24px rgba(31,163,244,.36),0 0 0 9px rgba(39,193,145,.18);filter:saturate(1.06)}
+.well-marker:after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:var(--gr);border-right:3px solid #fff;border-bottom:3px solid #fff;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+.map-fallback{display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;color:var(--mu);font:700 12px var(--f)}
+.sdraw{position:absolute;bottom:80px;left:0;right:0;background:rgba(255,255,255,.98);border-radius:24px 24px 0 0;padding:12px 0 8px;border-top:.5px solid rgba(31,163,244,.1);box-shadow:0 -4px 20px rgba(36,55,68,.07);z-index:20}
+.dh{width:34px;height:4px;background:#DDE2E7;border-radius:2px;margin:0 auto 11px}
+.sc{flex:0 0 250px;background:#fff;border-radius:16px;padding:12px;border:.5px solid rgba(31,163,244,.1);cursor:pointer;box-shadow:var(--sh)}
+.sc.ft{border-color:var(--b1);border-width:1.5px}.sc-ty{display:inline-block;font-size:9px;font-weight:800;padding:3px 8px;border-radius:7px;margin-bottom:6px;letter-spacing:.4px;text-transform:uppercase;font-family:var(--f)}
+.sc-n{font-size:13px;font-weight:800;color:var(--txt);margin-bottom:4px;font-family:var(--f)}.sc-m{display:flex;gap:9px;font-size:10px;color:var(--mu);flex-wrap:wrap;margin-bottom:8px;font-weight:600;font-family:var(--f)}.sc-f{display:flex;justify-content:space-between;align-items:center}.sc-coa{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mu);font-weight:600;font-family:var(--f)}
+.bkbtn{background:linear-gradient(135deg,var(--b1),var(--gr));color:#fff;font-size:11px;font-weight:800;padding:7px 13px;border-radius:13px;border:none;cursor:pointer;font-family:var(--f);box-shadow:0 3px 9px rgba(31,163,244,.27);transition:transform .14s}.bkbtn:active{transform:scale(.94)}
+/* ── PARCOURS ────────────────────── */
+.phw{position:relative;overflow:hidden}
+.phw svg{display:block;width:100%;height:220px}
+.phc{position:absolute;top:0;left:0;right:0;padding:54px 16px 0}
+.ph-t{font-size:22px;font-weight:900;color:#fff;margin-bottom:3px;letter-spacing:-.45px;font-family:var(--f)}
+.ph-s{font-size:12px;color:rgba(255,255,255,.65);font-weight:500;margin-bottom:14px;font-family:var(--f)}
+.pst{display:flex;gap:10px;margin-top:14px}
+.pstc{flex:1;background:rgba(255,255,255,.11);border:.5px solid rgba(255,255,255,.2);
+  border-radius:13px;padding:10px 8px;text-align:center}
+.pstv{font-size:18px;font-weight:900;color:#fff;line-height:1;font-family:var(--f)}
+.pstl{font-size:9px;color:rgba(255,255,255,.55);font-weight:700;text-transform:uppercase;
+  letter-spacing:.4px;margin-top:2px;font-family:var(--f)}
+.tip{background:linear-gradient(135deg,rgba(31,163,244,.06),rgba(39,193,145,.04));
+  border-radius:16px;border:.5px solid rgba(31,163,244,.14);padding:13px 15px;margin:0 16px 13px}
+.tip-l{font-size:9px;font-weight:800;color:var(--b1);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;font-family:var(--f)}
+.tip-t{font-size:12px;color:var(--txt);line-height:1.6;font-weight:500;font-family:var(--f)}
+.pcard{background:var(--card);border-radius:var(--r);border:.5px solid rgba(36,55,68,.07);
+  overflow:hidden;cursor:pointer;margin:0 16px 11px;box-shadow:var(--sh);transition:transform .16s}
+.pcard:active{transform:scale(.98)}
+.pcv{height:70px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pce{font-size:34px;z-index:2;line-height:1}
+.pcbg{position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  font-size:30px;font-weight:900;pointer-events:none;font-family:var(--f)}
+.pcb{padding:12px 15px}
+.pch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.pcn{font-size:14px;font-weight:800;color:var(--txt);font-family:var(--f)}
+.pcex{font-size:11px;color:var(--mu);margin-top:2px;font-weight:500;font-family:var(--f)}
+.pcpct{font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px;font-family:var(--f)}
+.pb{height:5px;background:#EEF0F3;border-radius:3px;overflow:hidden;margin-bottom:6px}
+.pbf{height:100%;border-radius:3px}
+.pcf{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);font-weight:500;font-family:var(--f)}
+.pca{color:var(--b1);font-weight:700}
+.exp{background:var(--card);border-radius:var(--r);border:.5px solid rgba(36,55,68,.07);
+  padding:13px 15px;margin:0 16px 13px;display:flex;align-items:center;gap:11px;
+  cursor:pointer;box-shadow:var(--sh);transition:transform .14s}
+.exp:active{transform:scale(.98)}
+.exp-a{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--b1),var(--gr));
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0;font-family:var(--f)}
+.exp-n{font-size:13px;font-weight:700;color:var(--txt);font-family:var(--f)}
+.exp-r{font-size:11px;color:var(--mu);font-weight:500;margin-top:2px;font-family:var(--f)}
+.exp-b{font-size:11px;font-weight:700;color:var(--b1);background:rgba(31,163,244,.09);
+  padding:7px 13px;border-radius:12px;white-space:nowrap;flex-shrink:0;font-family:var(--f)}
+
+/* ── CHAT ────────────────────────── */
+#s-chat{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+.ch-hd{flex-shrink:0;background:rgba(255,255,255,.98);padding:50px 16px 12px;
+  border-bottom:.5px solid rgba(36,55,68,.08);position:relative;z-index:3;box-shadow:0 2px 12px rgba(36,55,68,.04)}
+.ch-row{display:flex;align-items:center;gap:11px}
+.ch-av{width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--b1),var(--gr));
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;color:#fff;font-family:var(--f)}
+.ch-nm{font-size:14px;font-weight:800;color:var(--txt);font-family:var(--f)}
+.ch-st{font-size:11px;color:var(--gr);font-weight:600;display:flex;align-items:center;gap:4px;font-family:var(--f)}
+@keyframes pls{0%,100%{box-shadow:0 0 0 0 rgba(39,193,145,.5)}50%{box-shadow:0 0 0 5px rgba(39,193,145,0)}}
+.ch-dot{width:6px;height:6px;background:var(--gr);border-radius:50%;animation:pls 2s infinite;box-shadow:0 0 0 2px rgba(39,193,145,.18)}
+.ch-xp{margin-left:auto;background:rgba(31,163,244,.09);border-radius:11px;
+  padding:5px 10px;font-size:10px;font-weight:700;color:var(--b1);flex-shrink:0;font-family:var(--f)}
+.ch-msgs{position:absolute;top:107px;left:0;right:0;bottom:152px;overflow-y:auto;scrollbar-width:none;
+  padding:16px 14px 18px;display:flex;flex-direction:column;gap:11px}
+.ch-msgs::-webkit-scrollbar{display:none}
+.m-ai{display:flex;gap:8px}
+.m-usr{display:flex;flex-direction:row-reverse;gap:8px}
+.m-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-size:9px;font-weight:800;color:#fff;font-family:var(--f)}
+.mbub{max-width:80%;padding:11px 13px;border-radius:18px;font-size:12px;
+  line-height:1.58;font-weight:500;font-family:var(--f);word-break:break-word}
+.m-ai .mbub{background:#fff;border:.5px solid rgba(31,163,244,.12);
+  border-bottom-left-radius:4px;color:var(--txt);box-shadow:var(--sh)}
+.m-usr .mbub{background:linear-gradient(135deg,var(--b1),var(--b2));color:#fff;border-bottom-right-radius:4px}
+.sug-row{display:flex;gap:7px;flex-wrap:wrap}
+.sug{font-size:11px;font-weight:600;background:#fff;border:1px solid rgba(31,163,244,.22);
+  color:var(--txt);padding:8px 12px;border-radius:15px;cursor:pointer;
+  font-family:var(--f);box-shadow:var(--sh);transition:all .14s}
+.sug:active{background:rgba(31,163,244,.08);border-color:var(--b1);color:var(--b1)}
+/* ── CHAT INPUT BAR ── */
+.ch-bar{position:absolute;left:0;right:0;bottom:80px;z-index:4;flex-shrink:0;
+  background:rgba(255,255,255,.98);padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+  border-top:.5px solid rgba(36,55,68,.08);display:flex;align-items:center;gap:9px;
+  box-shadow:0 -6px 20px rgba(36,55,68,.08)}
+.ch-inp{flex:1;background:#F0F4F8;border:1.5px solid rgba(31,163,244,.18);
+  border-radius:22px;padding:11px 16px;font-size:12.5px;color:var(--txt);
+  outline:none;font-family:var(--f);font-weight:500;transition:border-color .18s,box-shadow .18s;min-width:0}
+.ch-inp:focus{border-color:var(--b1);box-shadow:0 0 0 3px rgba(31,163,244,.12)}
+.ch-inp::placeholder{color:#aab5c0}
+.ch-send{width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--b1),var(--gr));border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 12px rgba(31,163,244,.35);transition:transform .16s}
+.ch-send:active{transform:scale(.88)}
+@keyframes blink{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.tyd{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mu);margin:0 1.5px;animation:blink 1.3s infinite}
+.tyd:nth-child(2){animation-delay:.2s}.tyd:nth-child(3){animation-delay:.4s}
+
+/* ── RESERVATION ─────────────────── */
+.rh{background:#fff;padding:50px 16px 13px;border-bottom:.5px solid rgba(36,55,68,.08)}
+.rh-t{font-size:21px;font-weight:900;color:var(--txt);letter-spacing:-.45px;margin-bottom:12px;font-family:var(--f)}
+.fps{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.fps::-webkit-scrollbar{display:none}
+.fp{flex:0 0 auto;font-size:11px;font-weight:700;padding:8px 15px;border-radius:22px;
+  border:1.5px solid rgba(31,163,244,.2);color:var(--mu);background:#fff;
+  cursor:pointer;transition:all .16s;white-space:nowrap;font-family:var(--f)}
+.fp.on{background:linear-gradient(135deg,var(--b1),var(--gr));border-color:transparent;
+  color:#fff;box-shadow:0 4px 12px rgba(31,163,244,.28)}
+.rl{padding:13px 16px;display:flex;flex-direction:column;gap:11px}
+.rc{background:#fff;border-radius:18px;overflow:hidden;display:flex;
+  box-shadow:var(--sh);border:.5px solid rgba(36,55,68,.06);cursor:pointer;transition:transform .16s}
+.rc:active{transform:scale(.98)}
+.rcbar{width:4px;flex-shrink:0}
+.rcb{flex:1;padding:13px 14px}
+.rcty{display:inline-block;font-size:9px;font-weight:700;padding:3px 8px;border-radius:6px;
+  margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;font-family:var(--f)}
+.rcn{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:5px;font-family:var(--f)}
+.rcm{display:flex;flex-wrap:wrap;gap:7px;font-size:10px;color:var(--mu);margin-bottom:9px;font-weight:500;font-family:var(--f)}
+.rcf{display:flex;justify-content:space-between;align-items:center}
+.rcs{font-size:10px;color:var(--mu);font-weight:500;font-family:var(--f)}
+.rcs strong{color:var(--gr)}
+.rbtn{background:linear-gradient(135deg,var(--b1),var(--gr));color:#fff;
+  font-size:11px;font-weight:700;padding:7px 14px;border-radius:13px;border:none;
+  cursor:pointer;font-family:var(--f);box-shadow:0 3px 9px rgba(31,163,244,.24);transition:transform .14s}
+.rbtn:active{transform:scale(.94)}
+
+/* ── PROFIL ──────────────────────── */
+.prw{position:relative;overflow:hidden}
+.prw svg{display:block;width:100%;height:286px}
+.prc{position:absolute;top:0;left:0;right:0;padding:54px 16px 0;text-align:center}
+.pr-av{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.2);
+  border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;color:#fff;margin:0 auto 10px;
+  box-shadow:0 8px 22px rgba(0,0,0,.14);font-family:var(--f)}
+.pr-nm{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.4px;font-family:var(--f)}
+.pr-co{font-size:12px;color:rgba(255,255,255,.65);font-weight:500;margin-top:3px;font-family:var(--f)}
+.lvl{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);
+  border:.5px solid rgba(255,255,255,.26);border-radius:22px;padding:6px 15px;margin-top:10px;
+  font-size:12px;font-weight:800;color:#fff;font-family:var(--f)}
+.xpt{margin-top:12px;background:rgba(255,255,255,.1);border-radius:13px;
+  border:.5px solid rgba(255,255,255,.18);padding:11px 14px}
+.xpn{display:flex;justify-content:space-between;font-size:11px;font-weight:600;
+  color:rgba(255,255,255,.85);margin-bottom:6px;font-family:var(--f)}
+.xpb{height:7px;background:rgba(255,255,255,.48);border-radius:4px;overflow:hidden}
+.xpf{height:100%;border-radius:4px;background:#fff;width:78%;box-shadow:0 0 0 1px rgba(36,55,68,.08)}
+.prst{display:flex;margin-top:12px;background:rgba(255,255,255,.1);
+  border-radius:13px;border:.5px solid rgba(255,255,255,.14)}
+.ps{flex:1;padding:11px 6px;text-align:center}
+.ps+.ps{border-left:.5px solid rgba(255,255,255,.14)}
+.psv{font-size:18px;font-weight:900;color:#fff;line-height:1;font-family:var(--f)}
+.psl{font-size:9px;color:rgba(255,255,255,.52);margin-top:2px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.4px;font-family:var(--f)}
+.psec{margin:14px 16px 0}
+.psec-t{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--mu);margin-bottom:10px;font-family:var(--f)}
+.bdgr{display:flex;gap:10px;flex-wrap:wrap}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:4px;width:57px}
+.bdgi{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:24px;border:.5px solid rgba(36,55,68,.06);box-shadow:var(--sh)}
+.bdgn{font-size:9px;text-align:center;color:var(--mu);font-weight:600;line-height:1.3;font-family:var(--f)}
+.rnk{background:var(--card);border-radius:var(--r);border:.5px solid rgba(36,55,68,.07);
+  overflow:hidden;box-shadow:var(--sh)}
+.rnkr{padding:11px 14px;display:flex;align-items:center;gap:10px}
+.rnkr+.rnkr{border-top:.5px solid rgba(36,55,68,.06)}
+.rnk-me{background:rgba(31,163,244,.04)}
+.rnkn{font-size:14px;font-weight:900;width:22px;color:var(--mu);font-family:var(--f)}
+.rnk-me .rnkn{color:var(--b1)}
+.rnkav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:10px;font-weight:800;color:#fff;font-family:var(--f)}
+.rnknm{flex:1;font-size:12px;font-weight:700;color:var(--txt);font-family:var(--f)}
+.rnk-me .rnknm{color:var(--b1)}
+.rnkxp{font-size:12px;font-weight:800;color:var(--gr);font-family:var(--f)}
+.rdvl{display:flex;flex-direction:column;gap:8px}
+.rdvi{background:var(--card);border-radius:15px;border:.5px solid rgba(36,55,68,.07);
+  padding:11px 13px;display:flex;align-items:center;gap:11px;box-shadow:var(--sh)}
+.rdv-d{width:42px;height:42px;border-radius:11px;
+  background:linear-gradient(135deg,rgba(31,163,244,.1),rgba(39,193,145,.07));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.rdvday{font-size:16px;font-weight:900;color:var(--b1);line-height:1;font-family:var(--f)}
+.rdvmo{font-size:8px;text-transform:uppercase;color:var(--b1);font-weight:700;font-family:var(--f)}
+.rdvn{font-size:12px;font-weight:700;color:var(--txt);font-family:var(--f)}
+.rdve{font-size:10px;color:var(--mu);font-weight:500;font-family:var(--f)}
+.rdvdot{width:8px;height:8px;border-radius:50%;background:var(--gr);flex-shrink:0}
+.acti{background:var(--card);border-radius:13px;border:.5px solid rgba(36,55,68,.07);
+  padding:10px 13px;display:flex;align-items:center;gap:9px;margin-bottom:7px;box-shadow:var(--sh)}
+.actn{flex:1;font-size:12px;color:var(--txt);font-weight:600;font-family:var(--f)}
+.actm{font-size:10px;color:var(--mu);font-weight:500;font-family:var(--f)}
+
+.rcm span,.sc-m span{white-space:nowrap}
+.rcf,.sc-f{gap:10px}
+button{font-family:var(--f)}
+@media (max-width:420px){
+  .app{padding:0;background:var(--bg)}
+  .phone{width:100vw;height:100svh;min-height:720px;border-radius:0;box-shadow:none}
+  .bnav{padding-bottom:env(safe-area-inset-bottom)}
+  .ch-bar{bottom:80px}
+}
+
+.next-inline-card{margin:18px 16px 0;background:#fff;border:.5px solid rgba(36,55,68,.07);
+  border-radius:18px;box-shadow:var(--sh);padding:12px;display:grid;grid-template-columns:1fr 76px;
+  grid-template-rows:auto auto;gap:10px 12px;align-items:center;cursor:pointer}
+.nic-copy{min-width:0}.nic-label{font-size:9px;font-weight:800;color:var(--b1);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:4px;font-family:var(--f)}
+.nic-title{font-size:17px;font-weight:900;color:var(--dn);line-height:1.08;font-family:var(--f)}
+.nic-meta{font-size:11px;font-weight:600;color:var(--mu);margin-top:4px;line-height:1.35;font-family:var(--f)}
+.nic-photo{width:76px;height:64px;border-radius:14px;overflow:hidden;grid-row:1 / 3;grid-column:2;
+  box-shadow:0 4px 14px rgba(36,55,68,.12);background:#EFEFEF}
+.nic-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.nic-btn{grid-column:1;justify-self:start;border:none;border-radius:12px;background:linear-gradient(135deg,var(--b1),var(--gr));
+  color:#fff;font-size:11px;font-weight:800;padding:8px 14px;box-shadow:0 4px 12px rgba(31,163,244,.22);cursor:pointer}
+.cc-img img,.ac-card img{width:100%;height:100%;object-fit:cover;display:block}
+.cc-img:after,.ac-photo:after{content:none}
+.ac-photo{height:110px;position:relative;overflow:hidden}
+.qic{background:#fff!important;border:.5px solid rgba(31,163,244,.12)}
+.hh{height:326px}
+
+.coach-img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.coach .coach-ov{background:linear-gradient(90deg,rgba(255,255,255,.96) 0%,rgba(255,255,255,.86) 46%,rgba(255,255,255,.18) 100%)}
+.day-card{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.38)}
+.ds+.ds{border-left-color:rgba(255,255,255,.32)}
+
+
+/* Parcours details */
+.pd-head{position:relative;padding:50px 16px 16px;background:linear-gradient(135deg,var(--b1),var(--gr));color:#fff}
+.pd-back{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.18);border:.5px solid rgba(255,255,255,.34);display:flex;align-items:center;justify-content:center;margin-bottom:12px;cursor:pointer}
+.pd-k{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;opacity:.82;font-family:var(--f)}
+.pd-title{font-size:23px;font-weight:900;letter-spacing:-.4px;margin-top:4px;font-family:var(--f)}
+.pd-sub{font-size:12px;font-weight:600;line-height:1.45;opacity:.9;margin-top:5px;font-family:var(--f)}
+.pd-coach{margin-top:14px;background:rgba(255,255,255,.96);border-radius:16px;padding:10px;display:flex;align-items:center;gap:10px;color:var(--txt);box-shadow:0 6px 18px rgba(36,55,68,.12)}
+.pd-avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--b1),var(--gr));color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;font-family:var(--f);flex-shrink:0}
+.pd-cn{font-size:13px;font-weight:900;color:var(--dn);font-family:var(--f)}
+.pd-cr{font-size:10px;font-weight:600;color:var(--mu);font-family:var(--f);margin-top:1px}
+.pd-sec{padding:15px 16px 0}.pd-sec-t{font-size:15px;font-weight:900;color:var(--dn);font-family:var(--f);margin-bottom:10px}
+.circuit{display:flex;flex-direction:column;gap:10px}.level{background:#fff;border:.5px solid rgba(36,55,68,.07);border-radius:18px;padding:12px;box-shadow:var(--sh);display:flex;gap:11px;align-items:flex-start}
+.lvl-dot{width:34px;height:34px;border-radius:50%;background:#E8F7FF;color:var(--b1);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:var(--f);flex-shrink:0;border:2px solid #fff;box-shadow:0 0 0 2px rgba(31,163,244,.16)}
+.level.done .lvl-dot{background:linear-gradient(135deg,var(--b1),var(--gr));color:#fff}.level.next{border-color:rgba(31,163,244,.24);box-shadow:0 8px 22px rgba(31,163,244,.12)}
+.lvl-n{font-size:13px;font-weight:900;color:var(--dn);font-family:var(--f);margin-bottom:3px}.lvl-m{font-size:10.5px;color:var(--mu);font-weight:600;line-height:1.45;font-family:var(--f)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chip{font-size:9px;font-weight:800;color:var(--b1);background:rgba(31,163,244,.08);border:.5px solid rgba(31,163,244,.12);padding:4px 7px;border-radius:999px;font-family:var(--f)}
+.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.media-card{background:#fff;border:.5px solid rgba(36,55,68,.07);border-radius:16px;padding:11px;box-shadow:var(--sh);min-height:82px}
+.media-ic{width:30px;height:30px;border-radius:11px;background:linear-gradient(135deg,rgba(31,163,244,.12),rgba(39,193,145,.08));display:flex;align-items:center;justify-content:center;margin-bottom:8px}.media-n{font-size:12px;font-weight:900;color:var(--dn);font-family:var(--f)}.media-m{font-size:9.5px;color:var(--mu);font-weight:600;line-height:1.35;margin-top:3px;font-family:var(--f)}
+.rdv-card{background:#fff;border:.5px solid rgba(36,55,68,.07);border-radius:17px;padding:12px;box-shadow:var(--sh);display:flex;gap:10px;align-items:center;margin-bottom:9px}.rdv-tag{width:48px;height:48px;border-radius:14px;background:rgba(31,163,244,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}.rdv-tag strong{font-size:17px;font-weight:900;color:var(--b1);line-height:1;font-family:var(--f)}.rdv-tag span{font-size:8px;font-weight:800;color:var(--b1);text-transform:uppercase;font-family:var(--f)}
+.final-card{background:linear-gradient(135deg,var(--b1),var(--gr));border-radius:20px;padding:14px;margin:0 16px 16px;color:#fff;box-shadow:var(--sh2)}.final-t{font-size:14px;font-weight:900;font-family:var(--f);margin-bottom:5px}.final-m{font-size:11px;font-weight:600;line-height:1.5;opacity:.92;font-family:var(--f)}.final-btn{margin-top:11px;background:#fff;color:var(--b1);border:none;border-radius:13px;padding:8px 13px;font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(36,55,68,.12)}
+</style>
+
+<div class="app">
+<div class="phone">
+
+<div class="sb" id="sb">
+  <span style="font-size:13px;font-weight:900;letter-spacing:-.5px;font-family:var(--f)">Well</span>
+  <span style="display:flex;gap:5px;align-items:center">
+    <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="3.5" width="2.5" height="6.5" rx=".8" fill="currentColor"/><rect x="3.8" y="2" width="2.5" height="8" rx=".8" fill="currentColor"/><rect x="7.6" y=".5" width="2.5" height="9.5" rx=".8" fill="currentColor"/><rect x="11.4" y=".5" width="2.5" height="9.5" rx=".8" fill="currentColor" opacity=".3"/></svg>
+    9:41
+  </span>
+</div>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="scr on" id="s-home">
+<div class="pt0">
+  <div class="hh">
+    <svg viewBox="0 0 375 344" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="hbg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1FA3F4"/><stop offset="50%" stop-color="#1FA3F4"/><stop offset="100%" stop-color="#27C191"/></linearGradient>
+        <linearGradient id="hov" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="100%" stop-color="#1FA3F4" stop-opacity=".22"/></linearGradient>
+        <linearGradient id="hacc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#27C191" stop-opacity=".35"/><stop offset="100%" stop-color="#1FA3F4" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="375" height="344" fill="url(#hbg)"/>
+      <ellipse cx="290" cy="60" rx="108" ry="108" fill="url(#hacc)"/>
+      <ellipse cx="42" cy="305" rx="78" ry="78" fill="rgba(39,193,145,.17)"/>
+      <circle cx="336" cy="276" r="50" fill="rgba(31,163,244,.09)"/>
+      <rect width="375" height="344" fill="url(#hov)"/>
+      <text x="20" y="94" font-family="Montserrat,sans-serif" font-size="10.5" font-weight="700" fill="rgba(255,255,255,.82)" letter-spacing="1">JEUDI 29 MAI</text>
+      <text x="20" y="126" font-family="Montserrat,sans-serif" font-size="26" font-weight="900" fill="white">Bonjour Ulysse 👋</text>
+      <text x="20" y="148" font-family="Montserrat,sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,.86)">Votre journée bien-être commence ici.</text>
+      <circle cx="26" cy="181" r="3.5" fill="#27C191"/>
+      <text x="36" y="185" font-family="Montserrat,sans-serif" font-size="10" font-weight="600" fill="rgba(255,255,255,.78)">Niv. 12 · Explorer · 🔥 8 jours de suite</text>
+    </svg>
+    <div class="hh-bot">
+      <div class="fl-bar"><div class="fl-fill"></div></div>
+      <div class="day-lbl">Ma journée</div>
+      <div class="day-card">
+        <div class="day-row">
+          <div class="ds"><div class="dsv">3 500</div><div class="dsl">pas</div></div>
+          <div class="ds"><div class="dsv">74</div><div class="dsl">score santé</div></div>
+          <div class="ds"><div class="dsv">70%</div><div class="dsl">objectif</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="next-inline-card" onclick="go('s-resa')">
+    <div class="nic-copy">
+      <div class="nic-label">Prochaine séance</div>
+      <div class="nic-title">Yoga Flow</div>
+      <div class="nic-meta">12h00 — dans 2h · Salle A</div>
+    </div>
+    <div class="nic-photo"><img src="assets/course-yoga-human.png" alt="Yoga Flow"/></div>
+    <button class="nic-btn" type="button" aria-label="Réserver Yoga Flow">Réserver</button>
+  </div>
+
+  <div class="sp16"></div>
+  <div class="qag" style="margin-bottom:20px">
+    <div class="qi" onclick="go('s-resa')"><div class="qic" style="background:linear-gradient(135deg,rgba(31,163,244,.14),rgba(31,163,244,.06))"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1FA3F4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="qil">Réserver</div></div>
+    <div class="qi" onclick="go('s-map')"><div class="qic" style="background:linear-gradient(135deg,rgba(39,193,145,.14),rgba(39,193,145,.06))"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#27C191" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></div><div class="qil">Outdoor</div></div>
+    <div class="qi" onclick="go('s-parcours')"><div class="qic" style="background:linear-gradient(135deg,rgba(31,163,244,.12),rgba(39,193,145,.06))"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7C0466" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="qil">Parcours</div></div>
+    <div class="qi" onclick="go('s-chat')"><div class="qic" style="background:linear-gradient(135deg,rgba(31,163,244,.14),rgba(39,193,145,.07))"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1FA3F4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="qil">Well IA</div></div>
+  </div>
+
+  <div class="stl" style="margin-bottom:10px">Série de connexion <span class="stl-a">🔥 8 jours</span></div>
+  <div class="str" style="margin-bottom:20px">
+    <div class="sdi"><div class="sdd sdo">L</div><div class="sdl">Lun</div></div>
+    <div class="sdi"><div class="sdd sdo">M</div><div class="sdl">Mar</div></div>
+    <div class="sdi"><div class="sdd sdo">M</div><div class="sdl">Mer</div></div>
+    <div class="sdi"><div class="sdd sdo">J</div><div class="sdl">Jeu</div></div>
+    <div class="sdi"><div class="sdd sdt">V</div><div class="sdl" style="color:var(--b1);font-weight:700">Auj.</div></div>
+    <div class="sdi"><div class="sdd sdf">S</div><div class="sdl">Sam</div></div>
+    <div class="sdi"><div class="sdd sdf">D</div><div class="sdl">Dim</div></div>
+    <div class="str-b">🔥 8</div>
+  </div>
+
+  <div class="stl" style="margin-bottom:10px">Coach du jour</div>
+  <div class="coach" style="margin-bottom:20px" onclick="go('s-resa')">
+    <img class="coach-img" src="assets/coach-enora-human.png" alt="Enora, coach yoga et pilates"/>
+    <div class="coach-ov"></div>
+    <div class="coach-i">
+      <div class="cb">Coach du jour</div>
+      <div class="cn">Enora</div>
+      <div class="cs">Yoga · Pilates · Bien-être</div>
+    </div>
+    <div class="cta-arr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1FA3F4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+  </div>
+
+  <div class="chal" style="margin-bottom:20px" onclick="go('s-resa')">
+    <svg viewBox="0 0 343 98" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="chg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1FA3F4"/><stop offset="100%" stop-color="#27C191"/></linearGradient></defs>
+      <rect width="343" height="98" fill="url(#chg)"/>
+      <circle cx="306" cy="20" r="64" fill="rgba(255,255,255,.05)"/>
+    </svg>
+    <div class="chal-c">
+      <div><div class="chal-l">🎯 Défi de la semaine</div><div class="chal-t">3 séances · Objectif à 70%</div></div>
+      <div class="chal-p"><div class="chal-f"></div></div>
+    </div>
+    <div class="chal-n">70%</div>
+  </div>
+
+  <div class="stl" style="margin-bottom:10px">Prochains cours <span class="stl-a" onclick="go('s-resa')">Voir tout</span></div>
+  <div class="hs" style="margin-bottom:20px">
+    <div class="cc" onclick="go('s-resa')">
+      <div class="cc-img"><img src="assets/course-yoga-human.png" alt="Yoga Flow Matinal"/><div class="cc-bdg">Live · Auj.</div><div class="cc-fav"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div></div>
+      <div class="cc-body"><div class="cc-n">Yoga Flow Matinal</div><div class="cc-m">Salle A · 45 min</div><div class="cc-f"><div class="cc-t">12h00</div><div class="cc-coa"><div class="coa" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">EN</div><span class="cc-cn">Enora</span></div></div></div>
+    </div>
+    <div class="cc" onclick="go('s-map')">
+      <div class="cc-img"><img src="assets/course-run-human.png" alt="Run & Well"/><div class="cc-bdg">Outdoor</div><div class="cc-fav"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div></div>
+      <div class="cc-body"><div class="cc-n">Run &amp; Well</div><div class="cc-m">Parc Monceau · 60 min</div><div class="cc-f"><div class="cc-t">18h30</div><div class="cc-coa"><div class="coa" style="background:linear-gradient(135deg,#27C191,#27C191)">RA</div><span class="cc-cn">Rachid</span></div></div></div>
+    </div>
+    <div class="cc" onclick="go('s-resa')">
+      <div class="cc-img"><img src="assets/course-sleep-elias-human.png" alt="Sommeil & Performance"/><div class="cc-bdg">Webinaire</div><div class="cc-fav"><svg width="13" height="13" viewBox="0 0 24 24" fill="rgba(255,255,255,.42)" stroke="rgba(255,255,255,.9)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div></div>
+      <div class="cc-body"><div class="cc-n">Sommeil &amp; Perf.</div><div class="cc-m">En ligne · 50 min</div><div class="cc-f"><div class="cc-t">Dem. 10h</div><div class="cc-coa"><div class="coa" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">EL</div><span class="cc-cn">Elias</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="miss" style="margin-bottom:20px" onclick="go('s-parcours')">
+    <div class="miss-top"><div class="miss-ic">💧</div><div style="flex:1"><div class="miss-n">Mission santé du jour</div><div class="miss-s">Hydratation · 8 verres · +50 XP</div></div><div class="miss-pct">5/8</div></div>
+    <div class="miss-bar"><div class="miss-f"></div></div>
+  </div>
+
+  <div class="stl" style="margin-bottom:10px">Actualités Espace Forme <span class="stl-a">Tout voir</span></div>
+  <div class="hs" style="margin-bottom:4px">
+    <div class="ac-card" onclick="go('s-resa')"><div class="ac-photo"><img src="assets/course-run-human.png" alt="Nouveau cours HIIT"/></div><div class="ac-body"><div class="ac-n">Nouveau cours HIIT disponible</div><div class="ac-s">Démarrage lundi — inscrivez-vous</div></div></div>
+    <div class="ac-card" onclick="go('s-resa')"><div class="ac-photo"><img src="assets/course-run-human.png" alt="Hyrox Paris"/></div><div class="ac-body"><div class="ac-n">Hyrox Paris — Équipes de 4</div><div class="ac-s">22 juin · Inscriptions ouvertes</div></div></div>
+    <div class="ac-card" onclick="go('s-parcours')"><div class="ac-photo"><img src="assets/course-sleep-elias-human.png" alt="Bilan mensuel"/></div><div class="ac-body"><div class="ac-n">Votre bilan mensuel est prêt</div><div class="ac-s">Consultez vos progrès de mai 2025</div></div></div>
+  </div>
+  <div class="sp24"></div>
+</div>
+</div>
+
+<!-- ═══════════════ MAP ═══════════════ -->
+<div class="scr" id="s-map">
+<div class="mw">
+  <div class="mtop"><div class="msrch"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1FA3F4" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Parcs parisiens, séances outdoor, coachs...</div></div>
+  <div class="marea" id="marea"><div id="well-map" class="well-map"></div><div class="map-legend"><div class="map-lg-t">Outdoor Paris</div><div class="map-lg-r"><span class="map-dot"></span>Activités WELL</div><div class="map-lg-r"><span class="map-road"></span>Rues réelles</div></div></div>
+  <div class="sdraw"><div class="dh"></div><div class="hs" id="outdoor-sessions" style="padding:0 14px"><div class="sc ft"><div class="sc-ty" style="background:rgba(31,163,244,.1);color:#185FA5">Run · Interméd.</div><div class="sc-n">Run &amp; Well Morning</div><div class="sc-m"><span>🕐 18h30</span><span>⏱ 60 min</span><span>📍 Parc Monceau</span></div><div class="sc-f"><div class="sc-coa"><div class="coa" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">RA</div>Rachid</div><button class="bkbtn">Réserver</button></div></div></div></div>
+</div>
+</div>
+
+<!-- ═══════════════ PARCOURS ═══════════════ -->
+<div class="scr" id="s-parcours">
+<div class="pt0">
+  <div class="phw">
+    <svg viewBox="0 0 375 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="phg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1FA3F4"/><stop offset="50%" stop-color="#1FA3F4"/><stop offset="100%" stop-color="#27C191"/></linearGradient></defs>
+      <rect width="375" height="220" fill="url(#phg)"/>
+      <circle cx="318" cy="42" r="80" fill="rgba(39,193,145,.15)"/>
+      <circle cx="38" cy="178" r="60" fill="rgba(31,163,244,.12)"/>
+    </svg>
+    <div class="phc">
+      <div class="ph-t">Parcours Santé</div>
+      <div class="ph-s">4 programmes actifs · Semaine 3/8</div>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="position:relative;width:84px;height:84px;flex-shrink:0">
+          <svg viewBox="0 0 84 84" style="width:84px;height:84px;transform:rotate(-90deg)">
+            <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FFFFFF"/></linearGradient></defs>
+            <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.42)" stroke-width="8"/>
+            <circle cx="42" cy="42" r="34" fill="none" stroke="url(#rg)" stroke-width="8" stroke-dasharray="213.6" stroke-dashoffset="55.5" stroke-linecap="round"/>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:21px;font-weight:900;color:#fff;line-height:1;font-family:var(--f)">74</div><div style="font-size:8px;color:rgba(255,255,255,.52);font-weight:700;letter-spacing:.5px;font-family:var(--f)">SCORE</div></div>
+        </div>
+        <div class="pst"><div class="pstc"><div class="pstv">+4</div><div class="pstl">pts/sem.</div></div><div class="pstc"><div class="pstv">4</div><div class="pstl">actifs</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sp16"></div>
+  <div class="tip"><div class="tip-l">💡 Conseil du jour</div><div class="tip-t">Votre sommeil s'est amélioré de 18% cette semaine. Une routine du soir régulière améliore la récupération de 30%.</div></div>
+
+  <div class="pcard" onclick="go('s-parcours-sommeil')"><div class="pcv" style="background:linear-gradient(135deg,rgba(31,163,244,.10),rgba(39,193,145,.06))"><div class="pce">🌙</div><div class="pcbg" style="color:rgba(31,163,244,.15)">68%</div></div><div class="pcb"><div class="pch"><div><div class="pcn">Parcours Sommeil</div><div class="pcex">Elias · Coach sommeil</div></div><div class="pcpct" style="background:rgba(31,163,244,.09);color:#185FA5">68%</div></div><div class="pb"><div class="pbf" style="width:68%;background:linear-gradient(90deg,#1FA3F4,#27C191)"></div></div><div class="pcf"><span>3 modules restants</span><span class="pca">Continuer →</span></div></div></div>
+
+  <div class="pcard" onclick="go('s-parcours-mental')"><div class="pcv" style="background:linear-gradient(135deg,rgba(31,163,244,.09),rgba(39,193,145,.06))"><div class="pce">🧠</div><div class="pcbg" style="color:rgba(124,4,102,.13)">42%</div></div><div class="pcb"><div class="pch"><div><div class="pcn">Santé Mentale</div><div class="pcex">Enora · Coach équilibre</div></div><div class="pcpct" style="background:rgba(124,4,102,.08);color:#7C0466">42%</div></div><div class="pb"><div class="pbf" style="width:42%;background:linear-gradient(90deg,#1FA3F4,#27C191)"></div></div><div class="pcf"><span>5 modules restants</span><span class="pca">Continuer →</span></div></div></div>
+
+  <div class="pcard" onclick="go('s-parcours-nutrition')"><div class="pcv" style="background:linear-gradient(135deg,rgba(39,193,145,.09),rgba(31,163,244,.05))"><div class="pce">🥗</div><div class="pcbg" style="color:rgba(39,193,145,.14)">25%</div></div><div class="pcb"><div class="pch"><div><div class="pcn">Nutrition</div><div class="pcex">Enora · Coach nutrition</div></div><div class="pcpct" style="background:rgba(39,193,145,.09);color:#0F6E56">25%</div></div><div class="pb"><div class="pbf" style="width:25%;background:linear-gradient(90deg,#27C191,#27C191)"></div></div><div class="pcf"><span>À démarrer</span><span class="pca" style="color:#27C191">Commencer ↗</span></div></div></div>
+
+  <div class="pcard" onclick="go('s-parcours-activite')"><div class="pcv" style="background:linear-gradient(135deg,rgba(36,182,255,.10),rgba(31,163,244,.05))"><div class="pce">🏃</div><div class="pcbg" style="color:rgba(36,182,255,.14)">80%</div></div><div class="pcb"><div class="pch"><div><div class="pcn">Anti-Sédentarité</div><div class="pcex">Rachid · Coach activité</div></div><div class="pcpct" style="background:rgba(36,182,255,.10);color:#243744">80%</div></div><div class="pb"><div class="pbf" style="width:80%;background:linear-gradient(90deg,#24B6FF,#27C191)"></div></div><div class="pcf"><span>Presque terminé !</span><span class="pca" style="color:#27C191">Finir ✓</span></div></div></div>
+
+  <div class="exp"><div class="exp-a">YG</div><div style="flex:1"><div class="exp-n">Dr Yannick Guillodo</div><div class="exp-r">Médecin du sport · Bilan disponible</div></div><div class="exp-b">Prendre RDV →</div></div>
+  <div class="sp20"></div>
+</div>
+</div>
+
+
+
+<!-- ═══════════════ DETAIL PARCOURS HIDDEN ═══════════════ -->
+<div class="scr" id="s-parcours-sommeil">
+<div class="pt0">
+  <div class="pd-head"><div class="pd-back" onclick="go('s-parcours')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div><div class="pd-k">Circuit · niveau 3/5</div><div class="pd-title">Parcours Sommeil</div><div class="pd-sub">Un circuit progressif pour améliorer récupération, rythme et énergie, ponctué par des rendez-vous avec Elias.</div><div class="pd-coach"><div class="pd-avatar">EL</div><div><div class="pd-cn">Elias</div><div class="pd-cr">Coach sommeil · Bilan intermédiaire cette semaine</div></div></div></div>
+  <div class="pd-sec"><div class="pd-sec-t">Votre circuit</div><div class="circuit"><div class="level done"><div class="lvl-dot">1</div><div><div class="lvl-n">Bilan de départ</div><div class="lvl-m">Questionnaire sommeil, rythme de journée et score de récupération.</div><div class="chips"><span class="chip">Bilan</span><span class="chip">Coach</span></div></div></div><div class="level done"><div class="lvl-dot">2</div><div><div class="lvl-n">Routine du soir</div><div class="lvl-m">Vidéos courtes, respiration guidée et micro-jeu d'ancrage.</div><div class="chips"><span class="chip">Vidéo</span><span class="chip">Jeu</span></div></div></div><div class="level next"><div class="lvl-dot">3</div><div><div class="lvl-n">Sommeil profond</div><div class="lvl-m">Podcast de 8 min et défi sans écran avant le coucher.</div><div class="chips"><span class="chip">Podcast</span><span class="chip">RDV Elias</span></div></div></div><div class="level"><div class="lvl-dot">4</div><div><div class="lvl-n">Consolidation</div><div class="lvl-m">Ajustement du plan avec Elias selon vos données de la semaine.</div></div></div><div class="level"><div class="lvl-dot">5</div><div><div class="lvl-n">Bilan global</div><div class="lvl-m">Score final, recommandations et continuité personnalisée.</div></div></div></div></div>
+  <div class="pd-sec"><div class="pd-sec-t">Contenus</div><div class="pd-grid"><div class="media-card"><div class="media-ic">▶</div><div class="media-n">3 vidéos</div><div class="media-m">Routine, respiration, mobilité douce.</div></div><div class="media-card"><div class="media-ic">🎧</div><div class="media-n">2 podcasts</div><div class="media-m">Sommeil profond et réveil léger.</div></div><div class="media-card"><div class="media-ic">🎮</div><div class="media-n">2 jeux</div><div class="media-m">Ancrage et quiz habitudes.</div></div><div class="media-card"><div class="media-ic">✓</div><div class="media-n">Bilans</div><div class="media-m">Départ, mi-parcours, final.</div></div></div></div>
+  <div class="pd-sec"><div class="pd-sec-t">Rendez-vous coach</div><div class="rdv-card"><div class="rdv-tag"><strong>04</strong><span>Juil</span></div><div><div class="rdvn">Point sommeil avec Elias</div><div class="rdve">20 min · Ajustement de routine</div></div></div></div>
+  <div class="final-card"><div class="final-t">Bilan global de fin</div><div class="final-m">À la fin du circuit, Elias consolide votre score, vos progrès et un plan de maintien sur 30 jours.</div><button class="final-btn">Voir le bilan prévu</button></div><div class="sp20"></div>
+</div></div>
+
+<div class="scr" id="s-parcours-mental">
+<div class="pt0"><div class="pd-head"><div class="pd-back" onclick="go('s-parcours')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div><div class="pd-k">Circuit · niveau 2/5</div><div class="pd-title">Santé Mentale</div><div class="pd-sub">Un parcours simple pour mieux gérer charge mentale, respiration et récupération active.</div><div class="pd-coach"><div class="pd-avatar">EN</div><div><div class="pd-cn">Enora</div><div class="pd-cr">Coach équilibre · Prochain point dans 5 jours</div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Votre circuit</div><div class="circuit"><div class="level done"><div class="lvl-dot">1</div><div><div class="lvl-n">Bilan émotionnel</div><div class="lvl-m">Auto-évaluation, facteurs de stress et objectifs personnels.</div><div class="chips"><span class="chip">Bilan</span><span class="chip">Coach</span></div></div></div><div class="level next"><div class="lvl-dot">2</div><div><div class="lvl-n">Respiration guidée</div><div class="lvl-m">Vidéos de cohérence, mini-jeu d'attention et podcast calme.</div><div class="chips"><span class="chip">Vidéo</span><span class="chip">Jeu</span><span class="chip">Podcast</span></div></div></div><div class="level"><div class="lvl-dot">3</div><div><div class="lvl-n">Déconnexion</div><div class="lvl-m">Défi 10 minutes, rituel de pause et suivi avec Enora.</div></div></div><div class="level"><div class="lvl-dot">4</div><div><div class="lvl-n">Confiance</div><div class="lvl-m">Exercices courts et point coach.</div></div></div><div class="level"><div class="lvl-dot">5</div><div><div class="lvl-n">Bilan global</div><div class="lvl-m">Synthèse des progrès, score d'équilibre et plan de maintien.</div></div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Contenus</div><div class="pd-grid"><div class="media-card"><div class="media-ic">▶</div><div class="media-n">4 vidéos</div><div class="media-m">Respiration, pause, mobilité douce.</div></div><div class="media-card"><div class="media-ic">🎧</div><div class="media-n">3 podcasts</div><div class="media-m">Charge mentale et récupération.</div></div><div class="media-card"><div class="media-ic">🎮</div><div class="media-n">3 jeux</div><div class="media-m">Focus, humeur, gratitude.</div></div><div class="media-card"><div class="media-ic">✓</div><div class="media-n">3 bilans</div><div class="media-m">Départ, niveau 3, final.</div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Rendez-vous coach</div><div class="rdv-card"><div class="rdv-tag"><strong>08</strong><span>Juil</span></div><div><div class="rdvn">Point équilibre avec Enora</div><div class="rdve">15 min · Ajustement des exercices</div></div></div></div><div class="final-card"><div class="final-t">Bilan global de fin</div><div class="final-m">Un score d'équilibre, vos déclencheurs clés et un plan de rituels courts pour continuer.</div><button class="final-btn">Voir le bilan prévu</button></div><div class="sp20"></div></div></div>
+
+<div class="scr" id="s-parcours-nutrition">
+<div class="pt0"><div class="pd-head"><div class="pd-back" onclick="go('s-parcours')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div><div class="pd-k">Circuit · niveau 1/5</div><div class="pd-title">Nutrition</div><div class="pd-sub">Un circuit concret pour poser des habitudes simples, hydratation, énergie et repas équilibrés.</div><div class="pd-coach"><div class="pd-avatar">EN</div><div><div class="pd-cn">Enora</div><div class="pd-cr">Coach nutrition · Bilan de départ à compléter</div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Votre circuit</div><div class="circuit"><div class="level next"><div class="lvl-dot">1</div><div><div class="lvl-n">Bilan alimentaire</div><div class="lvl-m">Habitudes, énergie, hydratation et préférences.</div><div class="chips"><span class="chip">Bilan</span><span class="chip">Coach</span></div></div></div><div class="level"><div class="lvl-dot">2</div><div><div class="lvl-n">Hydratation</div><div class="lvl-m">Jeu des repères, vidéo pratique et suivi quotidien.</div></div></div><div class="level"><div class="lvl-dot">3</div><div><div class="lvl-n">Assiette énergie</div><div class="lvl-m">Podcast et exemples de repas simples.</div></div></div><div class="level"><div class="lvl-dot">4</div><div><div class="lvl-n">Semaine active</div><div class="lvl-m">Ajustement avec Enora et défis légers.</div></div></div><div class="level"><div class="lvl-dot">5</div><div><div class="lvl-n">Bilan global</div><div class="lvl-m">Synthèse, score énergie et feuille de route.</div></div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Contenus</div><div class="pd-grid"><div class="media-card"><div class="media-ic">▶</div><div class="media-n">5 vidéos</div><div class="media-m">Repas, hydratation, collations.</div></div><div class="media-card"><div class="media-ic">🎧</div><div class="media-n">2 podcasts</div><div class="media-m">Énergie et régularité.</div></div><div class="media-card"><div class="media-ic">🎮</div><div class="media-n">4 jeux</div><div class="media-m">Quiz portions et hydratation.</div></div><div class="media-card"><div class="media-ic">✓</div><div class="media-n">Bilans</div><div class="media-m">Départ et fin de circuit.</div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Rendez-vous coach</div><div class="rdv-card"><div class="rdv-tag"><strong>11</strong><span>Juil</span></div><div><div class="rdvn">Bilan nutrition avec Enora</div><div class="rdve">20 min · Objectifs et repères simples</div></div></div></div><div class="final-card"><div class="final-t">Bilan global de fin</div><div class="final-m">Un plan alimentaire léger, durable et compatible avec votre rythme de travail.</div><button class="final-btn">Voir le bilan prévu</button></div><div class="sp20"></div></div></div>
+
+<div class="scr" id="s-parcours-activite">
+<div class="pt0"><div class="pd-head"><div class="pd-back" onclick="go('s-parcours')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></div><div class="pd-k">Circuit · niveau 4/5</div><div class="pd-title">Anti-Sédentarité</div><div class="pd-sub">Un parcours en niveaux pour remettre du mouvement dans la journée sans pression ni surcharge.</div><div class="pd-coach"><div class="pd-avatar">RA</div><div><div class="pd-cn">Rachid</div><div class="pd-cr">Coach activité · Dernier palier avant bilan global</div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Votre circuit</div><div class="circuit"><div class="level done"><div class="lvl-dot">1</div><div><div class="lvl-n">Bilan mobilité</div><div class="lvl-m">Posture, temps assis et objectifs de mouvement.</div></div></div><div class="level done"><div class="lvl-dot">2</div><div><div class="lvl-n">Micro-pauses</div><div class="lvl-m">Jeux courts, rappels et vidéos de 3 minutes.</div></div></div><div class="level done"><div class="lvl-dot">3</div><div><div class="lvl-n">Marche active</div><div class="lvl-m">Podcast outdoor et défi de régularité.</div></div></div><div class="level next"><div class="lvl-dot">4</div><div><div class="lvl-n">Renforcement léger</div><div class="lvl-m">Séance guidée avec Rachid et suivi des sensations.</div><div class="chips"><span class="chip">Vidéo</span><span class="chip">RDV Rachid</span></div></div></div><div class="level"><div class="lvl-dot">5</div><div><div class="lvl-n">Bilan global</div><div class="lvl-m">Score mobilité, autonomie et plan 30 jours.</div></div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Contenus</div><div class="pd-grid"><div class="media-card"><div class="media-ic">▶</div><div class="media-n">6 vidéos</div><div class="media-m">Mobilité, posture, renforcement.</div></div><div class="media-card"><div class="media-ic">🎧</div><div class="media-n">2 podcasts</div><div class="media-m">Marche active et motivation.</div></div><div class="media-card"><div class="media-ic">🎮</div><div class="media-n">5 jeux</div><div class="media-m">Défis pause et mouvement.</div></div><div class="media-card"><div class="media-ic">✓</div><div class="media-n">3 bilans</div><div class="media-m">Mobilité, mi-parcours, final.</div></div></div></div><div class="pd-sec"><div class="pd-sec-t">Rendez-vous coach</div><div class="rdv-card"><div class="rdv-tag"><strong>15</strong><span>Juil</span></div><div><div class="rdvn">Session activité avec Rachid</div><div class="rdve">25 min · Renforcement léger</div></div></div></div><div class="final-card"><div class="final-t">Bilan global de fin</div><div class="final-m">Votre progression mobilité, vos points forts et un circuit d'entretien personnalisé.</div><button class="final-btn">Voir le bilan prévu</button></div><div class="sp20"></div></div></div>
+
+<!-- ═══════════════ CHAT IA ═══════════════ -->
+<div class="scr" id="s-chat">
+  <div class="ch-hd">
+    <div class="ch-row">
+      <div class="ch-av">W</div>
+      <div><div class="ch-nm">Well IA</div><div class="ch-st"><span class="ch-dot"></span>En ligne · Votre compagnon bien-être</div></div>
+      <div class="ch-xp">⚡ +50 XP</div>
+    </div>
+  </div>
+
+  <div class="ch-msgs" id="cmsgs">
+    <div class="m-ai">
+      <div class="m-av" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">W</div>
+      <div class="mbub">Bonjour Ulysse 👋 Je connais votre profil, vos objectifs et vos cours. Que puis-je faire pour vous aujourd'hui ?</div>
+    </div>
+    <div class="sug-row" id="sug-row">
+      <div class="sug" onclick="cSug(this)">Réserver un cours</div>
+      <div class="sug" onclick="cSug(this)">Mon bilan santé</div>
+      <div class="sug" onclick="cSug(this)">Conseils sommeil</div>
+      <div class="sug" onclick="cSug(this)">Prochain événement</div>
+    </div>
+  </div>
+
+  <div class="ch-bar">
+    <input class="ch-inp" id="ch-inp" placeholder="Écrire un message…" autocomplete="off"/>
+    <button class="ch-send" onclick="sendMsg()" aria-label="Envoyer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════ RESERVATION ═══════════════ -->
+<div class="scr" id="s-resa">
+<div class="pt0">
+  <div class="rh">
+    <div class="rh-t">Réservations</div>
+    <div class="fps">
+      <div class="fp on" onclick="fRes(this,'all')">Tous</div>
+      <div class="fp" onclick="fRes(this,'live')">Cours live</div>
+      <div class="fp" onclick="fRes(this,'outdoor')">Outdoor</div>
+      <div class="fp" onclick="fRes(this,'webinaire')">Webinaires</div>
+      <div class="fp" onclick="fRes(this,'expert')">Experts</div>
+      <div class="fp" onclick="fRes(this,'event')">Événements</div>
+      <div class="fp" onclick="fRes(this,'bilan')">Bilans</div>
+    </div>
+  </div>
+  <div class="rl" id="rl">
+    <div class="rc" data-cat="live"><div class="rcbar" style="background:#1FA3F4"></div><div class="rcb"><div class="rcty" style="background:rgba(31,163,244,.1);color:#185FA5">Cours live</div><div class="rcn">Yoga Flow Matinal</div><div class="rcm"><span>🕐 Auj. 12h00</span><span>📍 Salle A</span><span>⏱ 45 min</span><span>⭐ Tous niveaux</span></div><div class="rcf"><div class="rcs"><strong>8</strong> places restantes</div><button class="rbtn">Réserver</button></div></div></div>
+    <div class="rc" data-cat="webinaire"><div class="rcbar" style="background:#7C0466"></div><div class="rcb"><div class="rcty" style="background:rgba(124,4,102,.09);color:#7C0466">Webinaire</div><div class="rcn">Sommeil &amp; Performance</div><div class="rcm"><span>🕐 Dem. 10h00</span><span>💻 En ligne</span><span>⏱ 50 min</span><span>🎤 Elias</span></div><div class="rcf"><div class="rcs"><strong>42</strong> inscrits</div><button class="rbtn">S'inscrire</button></div></div></div>
+    <div class="rc" data-cat="outdoor"><div class="rcbar" style="background:#27C191"></div><div class="rcb"><div class="rcty" style="background:rgba(39,193,145,.1);color:#0F6E56">Outdoor</div><div class="rcn">Run &amp; Well · Parc Monceau</div><div class="rcm"><span>🕐 Auj. 18h30</span><span>📍 Parc Monceau</span><span>⏱ 60 min</span><span>🏃 Interméd.</span></div><div class="rcf"><div class="rcs"><strong>3</strong> restantes</div><button class="rbtn">Réserver</button></div></div></div>
+    <div class="rc" data-cat="expert"><div class="rcbar" style="background:#24B6FF"></div><div class="rcb"><div class="rcty" style="background:rgba(36,182,255,.12);color:#243744">Expert santé</div><div class="rcn">Bilan médico-sportif</div><div class="rcm"><span>📅 Jeudi 5 juin</span><span>📍 Pantin</span><span>⏱ 45 min</span><span>🩺 Dr Guillodo</span></div><div class="rcf"><div class="rcs">Disponible</div><button class="rbtn">Prendre RDV</button></div></div></div>
+    <div class="rc" data-cat="event"><div class="rcbar" style="background:linear-gradient(to bottom,#1FA3F4,#27C191)"></div><div class="rcb"><div class="rcty" style="background:rgba(31,163,244,.1);color:#185FA5">Événement</div><div class="rcn">Hyrox Paris — Équipes de 4</div><div class="rcm"><span>📅 22 juin 2025</span><span>📍 La Défense</span><span>👥 Équipes</span></div><div class="rcf"><div class="rcs"><strong>12</strong> équipes</div><button class="rbtn">Rejoindre</button></div></div></div>
+    <div class="rc" data-cat="bilan"><div class="rcbar" style="background:#27C191"></div><div class="rcb"><div class="rcty" style="background:rgba(39,193,145,.1);color:#0F6E56">Bilan</div><div class="rcn">Bilan santé annuel</div><div class="rcm"><span>📅 Juin 2025</span><span>📍 Sur site</span><span>⏱ 30 min</span></div><div class="rcf"><div class="rcs">Disponible</div><button class="rbtn">Planifier</button></div></div></div>
+  </div>
+  <div class="sp24"></div>
+</div>
+</div>
+
+<!-- ═══════════════ PROFIL ═══════════════ -->
+<div class="scr" id="s-profil">
+<div class="pt0">
+  <div class="prw">
+    <svg viewBox="0 0 375 286" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="prg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1FA3F4"/><stop offset="50%" stop-color="#1FA3F4"/><stop offset="100%" stop-color="#27C191"/></linearGradient></defs>
+      <rect width="375" height="286" fill="url(#prg)"/>
+      <circle cx="330" cy="58" r="90" fill="rgba(39,193,145,.14)"/>
+      <circle cx="26" cy="248" r="70" fill="rgba(31,163,244,.11)"/>
+    </svg>
+    <div class="prc">
+      <div class="pr-av">UC</div>
+      <div class="pr-nm">Ulysse Caron</div>
+      <div class="pr-co">BNP Paribas · Plan Premium</div>
+      <div class="lvl">⚡ Niveau 12 — Explorer</div>
+      <div class="xpt"><div class="xpn"><span>2 340 XP</span><span>Prochain : 3 000 XP</span></div><div class="xpb"><div class="xpf"></div></div></div>
+      <div class="prst">
+        <div class="ps"><div class="psv">28</div><div class="psl">séances</div></div>
+        <div class="ps"><div class="psv">74</div><div class="psl">score</div></div>
+        <div class="ps"><div class="psv">8j</div><div class="psl">streak</div></div>
+        <div class="ps"><div class="psv">4</div><div class="psl">parcours</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="psec"><div class="psec-t">Badges &amp; trophées</div>
+    <div class="bdgr">
+      <div class="bdg"><div class="bdgi" style="background:linear-gradient(135deg,rgba(31,163,244,.11),rgba(39,193,145,.07))">🏅</div><div class="bdgn">8 semaines</div></div>
+      <div class="bdg"><div class="bdgi" style="background:linear-gradient(135deg,rgba(31,163,244,.09),rgba(39,193,145,.06))">🌙</div><div class="bdgn">Maître sommeil</div></div>
+      <div class="bdg"><div class="bdgi" style="background:linear-gradient(135deg,rgba(39,193,145,.11),rgba(31,163,244,.06))">🏃</div><div class="bdgn">Coureur actif</div></div>
+      <div class="bdg"><div class="bdgi" style="background:linear-gradient(135deg,rgba(31,163,244,.09),rgba(39,193,145,.06))">🧘</div><div class="bdgn">Zen master</div></div>
+      <div class="bdg"><div class="bdgi" style="background:linear-gradient(135deg,rgba(31,163,244,.11),rgba(39,193,145,.08))">🔥</div><div class="bdgn">Série 8j</div></div>
+      <div class="bdg"><div class="bdgi" style="background:rgba(0,0,0,.03);border:.5px dashed #EFEFEF">+</div><div class="bdgn" style="color:var(--mu)">En cours</div></div>
+    </div>
+  </div>
+
+  <div class="psec" style="margin-top:18px"><div class="psec-t">Classement équipe · BNP Paribas</div>
+    <div class="rnk">
+      <div class="rnkr"><div class="rnkn">1</div><div class="rnkav" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">MR</div><div class="rnknm">Marie Rousseau</div><div class="rnkxp">3 420 XP</div></div>
+      <div class="rnkr rnk-me"><div class="rnkn">2</div><div class="rnkav" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">UC</div><div class="rnknm">Ulysse Caron (moi)</div><div class="rnkxp">2 340 XP</div></div>
+      <div class="rnkr"><div class="rnkn" style="color:var(--mu)">3</div><div class="rnkav" style="background:#243744">PB</div><div class="rnknm">Pierre Belfort</div><div class="rnkxp" style="color:var(--mu)">2 180 XP</div></div>
+    </div>
+  </div>
+
+  <div class="psec" style="margin-top:18px"><div class="psec-t">Prochains rendez-vous</div>
+    <div class="rdvl">
+      <div class="rdvi"><div class="rdv-d"><div class="rdvday">05</div><div class="rdvmo">Juin</div></div><div style="flex:1"><div class="rdvn">Bilan médico-sportif</div><div class="rdve">Dr Yannick Guillodo · 10h00 · Pantin</div></div><div class="rdvdot"></div></div>
+      <div class="rdvi"><div class="rdv-d"><div class="rdvday">12</div><div class="rdvmo">Juin</div></div><div style="flex:1"><div class="rdvn">Suivi nutrition</div><div class="rdve">Enora · 14h30</div></div><div class="rdvdot"></div></div>
+    </div>
+  </div>
+
+  <div class="psec" style="margin-top:18px;margin-bottom:0"><div class="psec-t">Activité récente</div>
+    <div class="acti"><div style="width:8px;height:8px;border-radius:50%;background:#1FA3F4;flex-shrink:0"></div><div class="actn">Yoga Flow Matinal</div><div class="actm">Hier · 45 min</div></div>
+    <div class="acti"><div style="width:8px;height:8px;border-radius:50%;background:#27C191;flex-shrink:0"></div><div class="actn">Run &amp; Well · Monceau</div><div class="actm">Lun. · 60 min</div></div>
+    <div class="acti"><div style="width:8px;height:8px;border-radius:50%;background:#7C0466;flex-shrink:0"></div><div class="actn">Webinaire Sommeil</div><div class="actm">Ven. · 50 min</div></div>
+  </div>
+  <div class="sp20"></div><div class="sp20"></div>
+</div>
+</div>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav class="bnav">
+  <div class="ni ac" id="ni-home" onclick="go('s-home')"><div class="nib"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="nil">Accueil</div></div>
+  <div class="ni" id="ni-map" onclick="go('s-map')"><div class="nib"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></div><div class="nil">Outdoor</div></div>
+  <div class="ni" id="ni-parcours" onclick="go('s-parcours')"><div class="nib"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><div class="nil">Parcours</div></div>
+  <div class="ni" id="ni-chat" onclick="go('s-chat')"><div class="nib"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="nil">Well IA</div></div>
+  <div class="ni" id="ni-resa" onclick="go('s-resa')"><div class="nib"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="nil">Réserver</div></div>
+  <div class="ni" id="ni-profil" onclick="go('s-profil')"><div class="nib"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="nil">Profil</div></div>
+</nav>
+
+</div></div>
+
+<script src="assets/leaflet.js"></script>
+<script>
+const NM={'s-home':'ni-home','s-map':'ni-map','s-parcours':'ni-parcours','s-parcours-sommeil':'ni-parcours','s-parcours-mental':'ni-parcours','s-parcours-nutrition':'ni-parcours','s-parcours-activite':'ni-parcours','s-chat':'ni-chat','s-resa':'ni-resa','s-profil':'ni-profil'};
+const LIGHT=['s-resa','s-chat'];
+let cur='s-home',busy=false;
+
+function go(id){
+  if(id===cur||busy)return;
+  busy=true;
+  const p=document.getElementById(cur),n=document.getElementById(id);
+  p.classList.add('off');
+  setTimeout(()=>{p.classList.remove('on','off');n.classList.add('on');busy=false},240);
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('ac'));
+  const nb=document.getElementById(NM[id]);if(nb)nb.classList.add('ac');
+  document.getElementById('sb').className='sb'+(LIGHT.includes(id)?' lt':'');
+  cur=id;
+  if(id==='s-chat')setTimeout(scrollChat,320);
+  if(id==='s-map')setTimeout(initWellMap,320);
+}
+
+
+const outdoorSessions={
+  monceau:{type:'Run · Interméd.',tone:'blue',name:'Run & Well Morning',time:'18h30',dur:'60 min',place:'Parc Monceau',coach:'Rachid',ini:'RA',icon:'run',coords:[48.8797,2.3097],places:'8 places',desc:'Boucle douce, respiration et retour au calme dans les allées du parc.'},
+  buttes:{type:'Yoga · Tous niv.',tone:'green',name:'Yoga Flow Buttes',time:'7h30',dur:'45 min',place:'Parc des Buttes-Chaumont',coach:'Enora',ini:'EN',icon:'yoga',coords:[48.8809,2.3824],places:'10 places',desc:'Séquence fluide face aux reliefs du parc, idéale pour commencer la journée.'},
+  luther:{type:'Renfo · Express',tone:'blue',name:'Circuit Training Outdoor',time:'12h15',dur:'35 min',place:'Parc Martin Luther King',coach:'Rachid',ini:'RA',icon:'renfo',coords:[48.8908,2.3176],places:'6 places',desc:'Ateliers courts et progressifs pour relancer l’énergie sans pression.'},
+  montsouris:{type:'Marche active',tone:'green',name:'Reset & Mobility',time:'18h00',dur:'50 min',place:'Parc Montsouris',coach:'Enora',ini:'EN',icon:'walk',coords:[48.822,2.3387],places:'9 places',desc:'Marche active, mobilité et respiration dans un cadre calme du sud parisien.'},
+  luxembourg:{type:'Pilates · Doux',tone:'green',name:'Pilates au Jardin',time:'8h15',dur:'40 min',place:'Jardin du Luxembourg',coach:'Enora',ini:'EN',icon:'yoga',coords:[48.8462,2.3371],places:'7 places',desc:'Renforcement profond et posture, format accessible avant la journée.'},
+  tuileries:{type:'HIIT · Énergie',tone:'blue',name:'Boost Tuileries',time:'19h00',dur:'30 min',place:'Jardin des Tuileries',coach:'Rachid',ini:'RA',icon:'hiit',coords:[48.8635,2.327],places:'6 places',desc:'Format court et intense, pensé pour évacuer la journée en plein centre.'},
+  bercy:{type:'Bootcamp',tone:'blue',name:'Urban Bootcamp',time:'12h30',dur:'45 min',place:'Parc de Bercy',coach:'Rachid',ini:'RA',icon:'boot',coords:[48.8355,2.3828],places:'8 places',desc:'Circuit complet, ludique et collectif entre cardio, gainage et puissance.'},
+  boulogne:{type:'Trail doux',tone:'green',name:'Fresh Trail Ouest',time:'9h00',dur:'55 min',place:'Bois de Boulogne',coach:'Elias',ini:'EL',icon:'run',coords:[48.8632,2.2492],places:'12 places',desc:'Sortie nature à allure confortable, parfaite pour retrouver du souffle.'},
+  vincennes:{type:'Yoga & Run',tone:'green',name:'East Wellness Session',time:'10h30',dur:'60 min',place:'Bois de Vincennes',coach:'Elias',ini:'EL',icon:'walk',coords:[48.8283,2.433],places:'10 places',desc:'Alternance footing leger, mobilite et respiration dans le grand est parisien.'}
+};
+let wellMap=null,wellMarkers={},activeOutdoorKey='monceau';
+const WELL_PARIS_LIMITS=[[48.775,2.16],[48.94,2.52]];
+function getOutdoorBounds(){return L.latLngBounds(Object.values(outdoorSessions).map(d=>d.coords)).pad(.08);}
+function frameOutdoorMap(animated){if(!wellMap||!window.L)return;wellMap.fitBounds(getOutdoorBounds(),{paddingTopLeft:[28,112],paddingBottomRight:[28,188],maxZoom:11.6,animate:!!animated});}
+const parkIconSvg={run:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/><path d="M4 17l4-4 3 3 4-6 5 2"/><path d="M10 21l2-5"/></svg>',yoga:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M5 20h14"/><path d="M8 16l4-5 4 5"/><path d="M6 11h12"/></svg>',renfo:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',walk:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M10 22l1-6-3-3 2-4 4 2 2 3"/><path d="M15 22l-3-6"/></svg>',hiit:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-13h-7l0-7Z"/></svg>',boot:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16"/><path d="M7 18V8h4l2 5h4l3 5"/><path d="M8 12h4"/></svg>'};
+function initWellMap(){
+  const el=document.getElementById('well-map');
+  if(!el)return;
+  if(!window.L){el.classList.add('map-fallback');el.textContent='Carte interactive en cours de chargement. Verifiez la connexion puis revenez sur Outdoor.';renderOutdoorSession(activeOutdoorKey);return;}
+  if(wellMap){setTimeout(()=>{wellMap.invalidateSize();frameOutdoorMap(false);selectOutdoorPark(activeOutdoorKey,false)},120);return;}
+  wellMap=L.map(el,{zoomControl:false,scrollWheelZoom:true,dragging:true,tap:true,zoomSnap:.25,zoomDelta:.5,minZoom:11,maxZoom:18,maxBounds:WELL_PARIS_LIMITS,maxBoundsViscosity:.85}).setView([48.8566,2.3522],11.25);window.wellMap=wellMap;
+  wellMap.createPane('wellBase');wellMap.getPane('wellBase').style.zIndex=200;
+  wellMap.createPane('wellRoads');wellMap.getPane('wellRoads').style.zIndex=205;wellMap.getPane('wellRoads').style.pointerEvents='none';
+  wellMap.createPane('wellLabels');wellMap.getPane('wellLabels').style.zIndex=410;wellMap.getPane('wellLabels').style.pointerEvents='none';
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{pane:'wellBase',subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(wellMap);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',{pane:'wellRoads',subdomains:'abcd',maxZoom:20,opacity:.58,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(wellMap);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',{pane:'wellLabels',subdomains:'abcd',maxZoom:20,opacity:.96}).addTo(wellMap);
+  L.control.zoom({position:'topright'}).addTo(wellMap);
+  Object.keys(outdoorSessions).forEach(key=>{
+    const d=outdoorSessions[key];
+    const icon=L.divIcon({className:'well-marker-wrap',iconSize:[40,48],iconAnchor:[20,44],html:'<button type="button" class="well-marker" data-key="'+key+'" onclick="selectOutdoorPark(\''+key+'\',true)" aria-label="'+d.place+'">'+(parkIconSvg[d.icon]||parkIconSvg.run)+'</button>'});
+    const marker=L.marker(d.coords,{icon}).addTo(wellMap);
+    marker.on('click',()=>selectOutdoorPark(key,true));
+    wellMarkers[key]=marker;
+  });
+  frameOutdoorMap(false);
+  setTimeout(()=>{wellMap.invalidateSize();frameOutdoorMap(false);selectOutdoorPark(activeOutdoorKey,false)},220);
+}
+function selectOutdoorPark(key,pan){
+  activeOutdoorKey=outdoorSessions[key]?key:'monceau';
+  renderOutdoorSession(activeOutdoorKey);
+  Object.keys(wellMarkers).forEach(k=>{
+    const node=wellMarkers[k].getElement();
+    const btn=node&&node.querySelector('.well-marker');
+    if(btn)btn.classList.toggle('on',k===activeOutdoorKey);
+  });
+  const d=outdoorSessions[activeOutdoorKey];
+  if(pan&&wellMap)wellMap.flyTo(d.coords,14,{duration:.55});
+}
+function renderOutdoorSession(key){
+  const d=outdoorSessions[key]||outdoorSessions.monceau;
+  const isGreen=d.tone==='green';
+  const tagBg=isGreen?'rgba(39,193,145,.1)':'rgba(31,163,244,.1)';
+  const tagColor=isGreen?'#0F6E56':'#185FA5';
+  const wrap=document.getElementById('outdoor-sessions');
+  if(!wrap)return;
+  wrap.innerHTML='<div class="sc ft"><div class="sc-ty" style="background:'+tagBg+';color:'+tagColor+'">'+d.type+'</div><div class="sc-n">'+d.name+'</div><div class="sc-m"><span>'+d.time+'</span><span>'+d.dur+'</span><span>'+d.place+'</span><span>'+d.places+'</span></div><div style="font-size:10.5px;color:var(--mu);font-weight:600;line-height:1.45;margin:-2px 0 10px">'+d.desc+'</div><div class="sc-f"><div class="sc-coa"><div class="coa" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">'+d.ini+'</div>'+d.coach+'</div><button class="bkbtn">Réserver</button></div></div>';
+}
+function zoomParis(dir){if(wellMap)wellMap.setZoom(wellMap.getZoom()+(dir>0?1:-1));}
+function selPin(el){if(el&&el.dataset&&el.dataset.key)selectOutdoorPark(el.dataset.key,true);}
+
+function fRes(el,cat){
+  document.querySelectorAll('.fp').forEach(f=>f.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('#rl .rc').forEach(c=>{
+    c.style.display=(cat==='all'||c.dataset.cat===cat)?'flex':'none';
+  });
+}
+
+function scrollChat(){
+  const m=document.getElementById('cmsgs');
+  if(m)m.scrollTop=m.scrollHeight;
+}
+
+const AIR={
+  'réserver un cours':'Le Yoga Flow Matinal aujourd\'hui à 12h00 est encore disponible — 8 places avec Enora. Je vous réserve une place ? Cela vous fera aussi +50 XP 🧘',
+  'mon bilan santé':'Votre score santé est de 74/100 ce mois (+4 pts) 📈 Points forts : sommeil +18%, activité régulière. Je recommande de démarrer le Parcours Nutrition pour viser 85/100.',
+  'conseils sommeil':'3 conseils clés : 1) Évitez les écrans 1h avant de dormir. 2) Continuez le yoga du soir avec Enora. 3) Votre parcours Sommeil est à 68% — encore 3 modules !',
+  'prochain événement':'Le Hyrox Paris le 22 juin est ouvert aux inscriptions ! Des équipes BNP Paribas se forment. Voulez-vous rejoindre une équipe ? 🏅'
+};
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function addMsg(txt,isAi){
+  const m=document.getElementById('cmsgs');
+  const d=document.createElement('div');
+  d.className=isAi?'m-ai':'m-usr';
+  const av=isAi
+    ?`<div class="m-av" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">W</div>`
+    :`<div class="m-av" style="background:#243744">UC</div>`;
+  d.innerHTML=av+`<div class="mbub">${esc(txt)}</div>`;
+  m.appendChild(d);scrollChat();
+}
+
+function showTyping(){
+  const m=document.getElementById('cmsgs');
+  const d=document.createElement('div');d.className='m-ai';d.id='tbub';
+  d.innerHTML=`<div class="m-av" style="background:linear-gradient(135deg,#1FA3F4,#27C191)">W</div><div class="mbub" style="padding:12px 14px"><span class="tyd"></span><span class="tyd"></span><span class="tyd"></span></div>`;
+  m.appendChild(d);scrollChat();
+}
+function remTyping(){const t=document.getElementById('tbub');if(t)t.remove()}
+
+function cSug(el){
+  const txt=el.textContent.trim();
+  addMsg(txt,false);
+  document.getElementById('sug-row').style.display='none';
+  setTimeout(()=>{
+    showTyping();
+    setTimeout(()=>{
+      remTyping();
+      addMsg(AIR[txt.toLowerCase()]||'Je suis là pour vous accompagner. Posez-moi n\'importe quelle question sur votre bien-être !',true);
+    },1500);
+  },140);
+}
+
+function sendMsg(){
+  const inp=document.getElementById('ch-inp');
+  const v=(inp.value||'').trim();
+  if(!v){inp.value='';return;}
+  addMsg(v,false);inp.value='';
+  showTyping();
+  setTimeout(()=>{
+    remTyping();
+    addMsg('Je prends en compte votre demande et l\'analyse selon votre profil bien-être. Y a-t-il un aspect spécifique sur lequel vous souhaitez que j\'approfondisse ?',true);
+  },1700);
+}
+
+document.getElementById('ch-inp').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
+</script>
